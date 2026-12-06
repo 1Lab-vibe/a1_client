@@ -83,7 +83,8 @@ export function LoginScreen() {
               </button>
             ))}
           </div>
-          <button type="button" className={styles.demoBtn} onClick={cancelCompanySelection}>
+          <a href="/market/?view=crm" className={styles.demoBtn}>Войти как менеджер 1Лаб</a>
+        <button type="button" className={styles.demoBtn} onClick={cancelCompanySelection}>
             Назад ко входу
           </button>
         </div>

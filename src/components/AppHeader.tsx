@@ -42,7 +42,7 @@ export function getViewTitle(viewId: ViewId): string {
 }
 
 export function AppHeader({ viewId }: { viewId: ViewId }) {
-  const { companies, selectedCompany, selectCompany, logout } = useAuth()
+  const { company_id, companies, selectedCompany, selectCompany, logout } = useAuth()
   const meta = VIEW_TITLES[viewId] ?? { title: String(viewId), subtitle: 'Рабочий раздел A1 COO OS' }
   const list = companies.length ? companies : selectedCompany ? [selectedCompany] : []
 
@@ -76,6 +76,7 @@ export function AppHeader({ viewId }: { viewId: ViewId }) {
           <ShieldCheck aria-hidden />
           <span>{selectedCompany?.role ?? 'owner'}</span>
         </div>
+        {company_id === 'efd254da-34a1-46ff-b30e-b84e70e4aea1' && <a href="/market/?view=crm">Клиенты 1Лаб</a>}
         <button type="button" className={styles.iconBtn} onClick={logout} title="Выйти">
           <LogOut aria-hidden />
         </button>
