@@ -84,7 +84,7 @@ export function LoginScreen() {
             ))}
           </div>
           <a href="/market/?view=crm" className={styles.demoBtn}>Войти как менеджер 1Лаб</a>
-        <button type="button" className={styles.demoBtn} onClick={cancelCompanySelection}>
+          <button type="button" className={styles.demoBtn} onClick={cancelCompanySelection}>
             Назад ко входу
           </button>
         </div>
@@ -145,6 +145,7 @@ export function LoginScreen() {
             {loading ? 'Вход...' : isBlocked ? 'Заблокировано' : 'Войти'}
           </button>
         </form>
+        <a href="/market/?view=crm" className={styles.demoBtn}>Войти как менеджер 1Лаб</a>
         <button type="button" className={styles.demoBtn} onClick={() => setDemoOpen(true)}>
           Запросить демо доступ
         </button>
