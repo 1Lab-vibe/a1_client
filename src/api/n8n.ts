@@ -5,7 +5,7 @@
  * transport-secret никогда не передаётся в браузер и не определяет tenant.
  */
 
-import { getSession } from '../session'
+import { getSession, type Session } from '../session'
 import type { Task, Client, Lead, LeadStage, LeadEvent, Deal, Invoice, ChatChannel, ChatUser, ChatMessage, ChatAttachment, DemoRequest, COOIncomingMessage, AuthCompany, N8nAttachment } from '../types'
 
 /** Runtime-конфиг: из window.__A1_CONFIG__ (config.js) или подгружен по fetch из /config.json */
@@ -82,6 +82,13 @@ function buildBody(action: string, payload?: object): object {
 }
 
 class HttpFailure extends Error {constructor(public status:number,message:string){super(message)}}
+function invalidateRequestSession(body: object, code: string): void {
+  const sent = body as Partial<Session>
+  const active = getSession()
+  if (active && sent.token === active.token && sent.company_id === active.company_id && sent.user_id === active.user_id) {
+    window.dispatchEvent(new CustomEvent('a1:auth-invalid', { detail: { code } }))
+  }
+}
 async function request<T = unknown>(body: object, signal?: AbortSignal): Promise<T> {
   await ensureConfigLoaded()
   const url = getWebhookUrl()
@@ -93,8 +100,13 @@ async function request<T = unknown>(body: object, signal?: AbortSignal): Promise
     body: JSON.stringify(body),
   })
   if (!res.ok) {
-    const body = await res.json().catch(()=>null)
-    const message = body?.error?.message
+    const failure = await res.json().catch(()=>null)
+    const message = failure?.error?.message
+    if (failure?.error?.code === 'crm_error' &&
+        ((res.status === 403 && message === 'Нет доступа к компании') ||
+         (res.status === 401 && message === 'Требуется вход'))) {
+      invalidateRequestSession(body, 'company_session_invalid')
+    }
     throw new HttpFailure(res.status,typeof message==='string' && !message.trim().startsWith('{') ? message : 'Не удалось выполнить запрос ('+res.status+').')
   }
 
@@ -112,7 +124,7 @@ async function request<T = unknown>(body: object, signal?: AbortSignal): Promise
       const code = typeof envelope.error.code === 'string' ? envelope.error.code : 'request_failed'
       const message = typeof envelope.error.message === 'string' ? envelope.error.message : code
       if (code === 'auth_context_missing' || code === 'tenant_mismatch') {
-        window.dispatchEvent(new CustomEvent('a1:auth-invalid', { detail: { code } }))
+        invalidateRequestSession(body, code)
       }
       throw new Error(message)
     }
