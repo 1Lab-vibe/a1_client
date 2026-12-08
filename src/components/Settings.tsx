@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext'
 import {useRouteParam} from '../hooks/useRouteParam'
 import { SalesbotStudioLink } from './SalesbotStudioLink'
 import { useEffect, useMemo, useState } from 'react'
@@ -1631,6 +1632,8 @@ function DomainCollectionsPanel({
 }
 
 export function Settings({ initialSection }: SettingsProps = {}) {
+  const { company_id, selectedCompany } = useAuth()
+  const studioOwner = company_id === 'efd254da-34a1-46ff-b30e-b84e70e4aea1' && selectedCompany?.role === 'owner'
   const [selectedSubsection] = useRouteParam<string>('section','',['security','notifications','coo'])
   const activeSection = selectedSubsection || normalizeSectionId(initialSection)
   const [config, setConfig] = useState<CompanyConfig>({})
@@ -1893,6 +1896,13 @@ export function Settings({ initialSection }: SettingsProps = {}) {
           )}
         </div>
 
+        {studioOwner && (section.id === 'company' || section.id === 'access') && (
+          <div className={styles.runtimePanel}>
+            <h3>Менеджеры 1Лаб и А1</h3>
+            <p>Сотрудники площадки ведут своих клиентов и лиды в обоих кабинетах.</p>
+            <a href="/market/?view=admin#managers">Добавить менеджера или изменить доступ</a>
+          </div>
+        )}
         {loading && <div className={styles.state}>Загружаем настройки...</div>}
         {error && <div className={styles.error}>{error}</div>}
         {savedAt && !dirty && <div className={styles.saved}>Сохранено в {savedAt}</div>}
